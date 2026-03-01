@@ -79,21 +79,38 @@ def record_logic():
         "tcp",
         "-i",
         RTSP_URL,
+        # 视频处理
         "-c:v",
         "libx264",
         "-crf",
         "25",  # 调大这个数字可以显著减小体积
         "-preset",
         "veryfast",
+        # "-c",
+        # "copy",  # 摄像头已经是 H.264/H.265 格式了，直接复制，不编码
+        # 分辨率调整（可选 - 如果不需要5MP）
+        "-vf",
+        "scale=-1280:-1",  # 降级到720p，根据高度自动计算宽度，保持比例，牺牲画质，极大减小体积
+        # 帧率控制（可选）
+        # "-r", "15",  # 降到15fps，进一步减小
         "-movflags",
         "faststart",  # 关键点1：即使损坏也能增加修复机率，且让网页播放更快
+        # 音频处理
         "-an",  # 禁用音频（监控通常不需要）
         filename,
     ]
 
     # 使用 ffmpeg 录制，体积至少缩小 4-5 倍
     # 关键点2：必须加上 stdin=subprocess.PIPE，这样我们才能给它发命令
-    process = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    process = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        # stdout=subprocess.PIPE,
+        # stderr=subprocess.PIPE,
+        # creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+
+    print(f"开始录制: {filename}")
 
     while is_recording:
         time.sleep(1)
