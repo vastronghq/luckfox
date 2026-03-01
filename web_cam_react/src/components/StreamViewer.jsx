@@ -182,7 +182,7 @@ export default function StreamViewer() {
                     <div
                       key={idx}
                       onClick={() => setSelectedVideo(file)}
-                      className={`mb-2 cursor-pointer rounded-lg p-3 transition-all ${
+                      className={`mb-2 cursor-pointer rounded-lg p-3 font-bold transition-all ${
                         selectedVideo === file
                           ? "bg-amber-400 font-bold text-slate-900"
                           : "text-slate-600 hover:bg-slate-200"
