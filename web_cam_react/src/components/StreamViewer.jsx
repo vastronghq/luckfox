@@ -1,5 +1,3 @@
-import { Fragment } from "react";
-
 /*
  * Copyright (c) 2026 by hqwang, All Rights Reserved.
  *
@@ -9,8 +7,10 @@ import { Fragment } from "react";
  * @LastEditTime : 2026-03-01 20:36:28
  * @Description  :
  */
-import { Button } from "./ui/button";
 import { useState, useRef } from "react";
+import { Fragment } from "react";
+import { Button } from "./ui/button";
+import VideoPlayer from "./VideoPlayer";
 
 export default function StreamViewer() {
   // --- 录像状态管理 ---
@@ -73,6 +73,27 @@ export default function StreamViewer() {
     } catch (err) {
       console.error("无法获取列表", err);
     }
+  };
+
+  // 播放器配置
+  const playerOptions = {
+    autoplay: false,
+    muted: false,
+    loop: {
+      active: false,
+    },
+    // 隐藏某些控件
+    // controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen']
+  };
+
+  const handlePlay = () => {
+    console.log("视频开始播放");
+    // 可以在这里做埋点统计
+  };
+
+  const handleTimeUpdate = (currentTime) => {
+    console.log("当前播放时间：", currentTime);
+    // 可以在这里保存播放进度
   };
 
   return (
@@ -197,7 +218,7 @@ export default function StreamViewer() {
                 <div className="relative flex flex-1 flex-col items-center justify-center bg-black p-4">
                   {selectedVideo ? (
                     <Fragment>
-                      <video
+                      {/* <video
                         key={selectedVideo} // 切换视频时强制重新加载
                         controls
                         autoPlay
@@ -208,7 +229,15 @@ export default function StreamViewer() {
                           type="video/mp4"
                         />
                         您的浏览器不支持视频播放。
-                      </video>
+                      </video> */}
+                      <VideoPlayer
+                        src={`/api/play/${selectedVideo}`}
+                        options={playerOptions}
+                        // poster="/xxxx.jpg" // 视频封面
+                        onPlay={handlePlay}
+                        onTimeUpdate={handleTimeUpdate}
+                        onEnded={() => alert("播放完成！")}
+                      />
                       <p className="absolute bottom-4 text-xs text-white/50">
                         当前播放: {selectedVideo}
                       </p>
