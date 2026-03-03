@@ -19,7 +19,7 @@ class ServoHandler(BaseHTTPRequestHandler):
         global current_duty
         # 解析路径，例如 /left 或 /right
         path = self.path.strip("/")
-        step = 100000  # 步进值，约 9 度
+        step = 30000  # 步进值
 
         if path == "left":
             current_duty = max(DUTY_MIN, current_duty + step)
