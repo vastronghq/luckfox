@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-01 20:36:28
+ * @LastEditTime : 2026-03-03 23:43:34
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -96,6 +96,16 @@ export default function StreamViewer() {
     // 可以在这里保存播放进度
   };
 
+  const handleServoControl = async (action) => {
+    try {
+      const res = await fetch(`/api/servo/${action}`);
+      const data = await res.json();
+      console.log("舵机控制结果:", data);
+    } catch (err) {
+      console.error("控制指令发送失败:", err);
+    }
+  };
+
   return (
     <div className="flex h-screen flex-col bg-slate-50">
       {/* Header - 保持简洁 */}
@@ -156,6 +166,20 @@ export default function StreamViewer() {
               className="col-span-2 h-12 font-bold transition-colors hover:bg-amber-200"
             >
               📂 历史录像回放
+            </Button>
+            <Button
+              onClick={() => handleServoControl("left")}
+              variant="outline"
+              className="h-12 hover:border-amber-400 hover:bg-amber-50"
+            >
+              👈 左转
+            </Button>
+            <Button
+              onClick={() => handleServoControl("right")}
+              variant="outline"
+              className="h-12 hover:border-amber-400 hover:bg-amber-50"
+            >
+              👉 右转
             </Button>
             {controls.map((item, index) => (
               <Button
