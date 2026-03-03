@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-04 04:21:24
+ * @LastEditTime : 2026-03-04 05:02:24
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -20,6 +20,7 @@ export default function StreamViewer() {
   const [showGallery, setShowGallery] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const timerRef = useRef(null);
+  const intervalRef = useRef(null); // 用于记录定时器
   // 建议定义一个按钮列表，让代码更整洁
   const controls = [
     "抓拍",
@@ -108,6 +109,28 @@ export default function StreamViewer() {
     }
   };
 
+  // 停止转动的函数
+  const stopServo = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+      console.log("停止转动");
+    }
+  };
+
+  // 开始转动的函数 (长按触发)
+  const startServo = (action) => {
+    if (intervalRef.current) return; // 防止重复触发
+
+    // 立即执行一次
+    handleServoControl(action);
+
+    // 设置定时器，每 150ms 发送一次请求
+    intervalRef.current = setInterval(() => {
+      handleServoControl(action);
+    }, 150);
+  };
+
   return (
     <div className="flex h-screen flex-col bg-slate-50">
       {/* Header - 保持简洁 */}
@@ -139,7 +162,7 @@ export default function StreamViewer() {
         </section>
 
         {/* 右侧控制栏：固定宽度，按钮紧凑排列 */}
-        <aside className="hidden w-72 overflow-y-auto border-l bg-white p-4 shadow-inner sm:flex sm:flex-col">
+        <aside className="w-72 overflow-y-auto border-l bg-white p-4 shadow-inner sm:flex sm:flex-col">
           <h2 className="mb-4 text-sm font-semibold tracking-wider text-slate-500 uppercase">
             控制面板
           </h2>
@@ -170,18 +193,25 @@ export default function StreamViewer() {
               📂 历史录像回放
             </Button>
             <Button
-              onClick={() => handleServoControl("left")}
-              variant="outline"
-              className="h-12 hover:border-amber-400 hover:bg-amber-50"
+              onMouseDown={() => startServo("left")}
+              onMouseUp={stopServo}
+              onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
+              onTouchStart={() => startServo("left")} // 兼容手机端
+              onTouchEnd={stopServo}
+              className="touch-none select-none"
             >
-              👈 左转
+              👈 长按左转
             </Button>
+
             <Button
-              onClick={() => handleServoControl("right")}
-              variant="outline"
-              className="h-12 hover:border-amber-400 hover:bg-amber-50"
+              onMouseDown={() => startServo("right")}
+              onMouseUp={stopServo}
+              onMouseLeave={stopServo}
+              onTouchStart={() => startServo("right")}
+              onTouchEnd={stopServo}
+              className="touch-none select-none"
             >
-              👉 右转
+              👉 长按右转
             </Button>
             {controls.map((item, index) => (
               <Button
