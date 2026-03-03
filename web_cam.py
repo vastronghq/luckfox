@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 
 import cv2
+import requests
 from flask import Flask, Response, jsonify, render_template, send_from_directory
 
 app = Flask(
@@ -15,6 +16,10 @@ app = Flask(
 
 # 定义板子的推流地址
 RTSP_URL = "rtsp://192.168.10.76/live/0"
+
+# 定义板子的控制地址
+LUCKFOX_IP = "192.168.10.76"
+SERVO_URL = f"http://{LUCKFOX_IP}:8080"
 
 # --- 录像控制变量 ---
 is_recording = False
@@ -181,6 +186,21 @@ def record_control(action):
             record_thread.join()
         return jsonify({"status": "stopped"})
     return jsonify({"status": "error"})
+
+
+# --- 舵机控制接口 ---
+@app.route(
+    "/api/servo/<action>", methods=["POST"]
+)  # 确保与前端 StreamViewer.jsx 调用的方法一致
+def handle_servo(action):
+    try:
+        # 转发请求到 Luckfox Pico
+        # action 内容为 "left" 或 "right"
+        response = requests.post(f"{SERVO_URL}/{action}", timeout=2)
+        return jsonify(response.json())
+    except Exception as e:
+        print(f"转发控制指令失败: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 
 # --- 首页 ---：显示视频流和控制按钮
