@@ -190,13 +190,13 @@ def record_control(action):
 
 # --- 舵机控制接口 ---
 @app.route(
-    "/api/servo/<action>", methods=["GET"]
+    "/api/servo/<action>", methods=["POST"]
 )  # 确保与前端 StreamViewer.jsx 调用的方法一致
 def handle_servo(action):
     try:
         # 转发请求到 Luckfox Pico
         # action 内容为 "left" 或 "right"
-        response = requests.get(f"{SERVO_URL}/{action}", timeout=2)
+        response = requests.post(f"{SERVO_URL}/{action}", timeout=2)
         return jsonify(response.json())
     except Exception as e:
         print(f"转发控制指令失败: {e}")

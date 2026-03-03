@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-03 23:43:34
+ * @LastEditTime : 2026-03-04 04:21:24
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -98,7 +98,9 @@ export default function StreamViewer() {
 
   const handleServoControl = async (action) => {
     try {
-      const res = await fetch(`/api/servo/${action}`);
+      const res = await fetch(`/api/servo/${action}`, {
+        method: "POST", // 明确语义：这是一个指令，不是查询
+      });
       const data = await res.json();
       console.log("舵机控制结果:", data);
     } catch (err) {
