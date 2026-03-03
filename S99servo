@@ -1,0 +1,23 @@
+#!/bin/sh
+# 上传到开发板/etc/init.d/目录
+
+case "$1" in
+  start)
+    echo "Starting Servo Server..."
+    nohup python3 -u /root/servo_server_luckfox.py > /root/tmp/servo.log 2>&1 &
+    ;;
+  stop)
+    echo "Stopping Servo Server..."
+    # 找到进程并杀死
+    killall python3
+    ;;
+  restart)
+    $0 stop
+    $0 start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+esac
+
+exit 0
