@@ -44,7 +44,7 @@ class ServoHandler(BaseHTTPRequestHandler):
 
         increment = total_move / sub_steps
 
-        if path == "left":
+        if path == "right":
             for _ in range(sub_steps):
                 new_duty = current_duty + increment
                 if new_duty <= DUTY_MAX:
@@ -53,7 +53,7 @@ class ServoHandler(BaseHTTPRequestHandler):
                     time.sleep(step_delay)
                 else:
                     break
-        elif path == "right":
+        elif path == "left":
             for _ in range(sub_steps):
                 new_duty = current_duty - increment
                 if new_duty >= DUTY_MIN:
@@ -81,4 +81,9 @@ if __name__ == "__main__":
     try:
         server.serve_forever()
     except KeyboardInterrupt:
+        pass  # Ctrl+C
+    finally:
+        server.server_close()
+        print("服务器已关闭")
         pwm.close()
+        print("PWM 已关闭")

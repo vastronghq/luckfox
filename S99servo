@@ -1,10 +1,11 @@
 #!/bin/sh
-# 上传到开发板/etc/init.d/目录
 
 case "$1" in
   start)
     echo "Starting Servo Server..."
-    nohup python3 -u /root/servo_server_luckfox.py > /root/servo_server.log 2>&1 &
+    # 等待系统完全稳定
+    sleep 10
+    nohup /usr/bin/python3 -u /root/servo_server_luckfox.py > /root/servo_server.log 2>&1 &
     ;;
   stop)
     echo "Stopping Servo Server..."

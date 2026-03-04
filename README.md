@@ -23,7 +23,9 @@ Luckfox Pico RTSP → 后端 (Flask) → 前端（React）
    2. servo_server_luckfox.py(http服务)需上传至luckfox pico运行
    3. servo_server_luckfox.py的后台运行：nohup python -u servo_server_luckfox.py &
    4. servo_server_luckfox.py的开机自启：https://wiki.luckfox.com/zh/Luckfox-Pico-Pro-Max/Autostart
-      在`/etc/init.d/`目录下创建`S99servo`文件，内容如下：
+      1. 在开发板上创建开机自启脚本：`vi /etc/init.d/S99servo`，内容如下。注：不建议在windows上编写和上传，否则可能因含有windows的换行符而无法启动
+      2. 加权：`chmod +x /etc/init.d/S99servo`
+      3. （optional）手动启动：`/etc/init.d/S99servo start`
 
       ```shell
       #!/bin/sh
@@ -31,8 +33,9 @@ Luckfox Pico RTSP → 后端 (Flask) → 前端（React）
       case "$1" in
         start)
           echo "Starting Servo Server..."
-          # 使用 nohup 保证程序在后台运行，并将日志输出到 /tmp/servo.log
-          nohup python3 -u /root/servo_server_luckfox.py > /root/tmp/servo.log 2>&1 &
+          # 等待系统完全稳定
+          sleep 10
+          nohup /usr/bin/python3 -u /root/servo_server_luckfox.py > /root/servo_server.log 2>&1 &
           ;;
         stop)
           echo "Stopping Servo Server..."
@@ -50,10 +53,6 @@ Luckfox Pico RTSP → 后端 (Flask) → 前端（React）
 
       exit 0
       ```
-
-      `chmod +x /etc/init.d/S99servo`
-
-      手动启动：`/etc/init.d/S99servo start`
 
 ## Quick Start
 
