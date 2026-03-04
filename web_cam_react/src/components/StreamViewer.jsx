@@ -4,12 +4,13 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-04 05:02:24
+ * @LastEditTime : 2026-03-04 18:54:17
  * @Description  :
  */
 import { useState, useRef } from "react";
 import { Fragment } from "react";
 import { Button } from "./ui/button";
+import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import VideoPlayer from "./VideoPlayer";
 
 export default function StreamViewer() {
@@ -109,6 +110,19 @@ export default function StreamViewer() {
     }
   };
 
+  // 复位函数
+  const handleReset = async () => {
+    stopServo(); // 先停止可能正在进行的移动
+    try {
+      const res = await fetch(`/api/servo/reset`, {
+        method: "POST",
+      });
+      console.log("复位成功");
+    } catch (err) {
+      console.error("复位指令发送失败:", err);
+    }
+  };
+
   // 停止转动的函数
   const stopServo = () => {
     if (intervalRef.current) {
@@ -162,7 +176,7 @@ export default function StreamViewer() {
         </section>
 
         {/* 右侧控制栏：固定宽度，按钮紧凑排列 */}
-        <aside className="w-72 overflow-y-auto border-l bg-white p-4 shadow-inner sm:flex sm:flex-col">
+        <aside className="flex w-96 flex-col overflow-y-auto border-l bg-white p-4 shadow-inner">
           <h2 className="mb-4 text-sm font-semibold tracking-wider text-slate-500 uppercase">
             控制面板
           </h2>
@@ -192,27 +206,40 @@ export default function StreamViewer() {
             >
               📂 历史录像回放
             </Button>
-            <Button
-              onMouseDown={() => startServo("left")}
-              onMouseUp={stopServo}
-              onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
-              onTouchStart={() => startServo("left")} // 兼容手机端
-              onTouchEnd={stopServo}
-              className="touch-none select-none"
-            >
-              👈 长按左转
-            </Button>
+            <div className="col-span-2 flex items-center justify-center -space-x-px">
+              <Button
+                variant="outline"
+                onMouseDown={() => startServo("left")}
+                onMouseUp={stopServo}
+                onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
+                onTouchStart={() => startServo("left")} // 兼容手机端
+                onTouchEnd={stopServo}
+                className="touch-none rounded-r-none select-none"
+              >
+                <ChevronLeft />
+              </Button>
 
-            <Button
-              onMouseDown={() => startServo("right")}
-              onMouseUp={stopServo}
-              onMouseLeave={stopServo}
-              onTouchStart={() => startServo("right")}
-              onTouchEnd={stopServo}
-              className="touch-none select-none"
-            >
-              👉 长按右转
-            </Button>
+              <Button
+                onClick={handleReset}
+                variant="secondary"
+                className="rounded-none bg-slate-100"
+              >
+                <RotateCcw />
+              </Button>
+
+              <Button
+                variant="outline"
+                onMouseDown={() => startServo("right")}
+                onMouseUp={stopServo}
+                onMouseLeave={stopServo}
+                onTouchStart={() => startServo("right")}
+                onTouchEnd={stopServo}
+                className="touch-none rounded-l-none select-none"
+              >
+                <ChevronRight />
+              </Button>
+            </div>
+            {/* 其他按钮 */}
             {controls.map((item, index) => (
               <Button
                 key={index}
