@@ -34,37 +34,28 @@ class ServoHandler(BaseHTTPRequestHandler):
         global current_duty
         path = self.path.strip("/")
 
-        # --- 平滑控制逻辑 ---
-        # 目标跨度：每次请求总共移动的距离
-        total_move = 0.008
-        # 分成多少步完成：步数越多越平滑，但延迟会增加
-        sub_steps = 10
-        # 每步的间隔：单位秒
-        step_delay = 0.01
-
-        increment = total_move / sub_steps
-
-        if path == "right":
-            for _ in range(sub_steps):
-                new_duty = current_duty + increment
-                if new_duty <= DUTY_MAX:
-                    current_duty = new_duty
-                    pwm.duty_cycle = round(current_duty, 4)
-                    time.sleep(step_delay)
-                else:
-                    break
+        # 目标位置设定
+        if path == "reset":
+            target_duty = (DUTY_MIN + DUTY_MAX) / 2
+        elif path == "right":
+            target_duty = min(DUTY_MAX, current_duty + 0.008)
         elif path == "left":
-            for _ in range(sub_steps):
-                new_duty = current_duty - increment
-                if new_duty >= DUTY_MIN:
-                    current_duty = new_duty
-                    pwm.duty_cycle = round(current_duty, 4)
-                    time.sleep(step_delay)
-                else:
-                    break
+            target_duty = max(DUTY_MIN, current_duty - 0.008)
+        else:
+            target_duty = current_duty
+
+        # 使用平滑滑动逻辑移动到 target_duty
+        sub_steps = 15  # 复位时可以步数多一点，更丝滑
+        step_delay = 0.01
+        increment = (target_duty - current_duty) / sub_steps
+
+        for _ in range(sub_steps):
+            current_duty += increment
+            pwm.duty_cycle = round(current_duty, 4)
+            time.sleep(step_delay)
 
         print(
-            f"当前位置: {((current_duty - DUTY_MIN) / (DUTY_MAX - DUTY_MIN) * 180):.1f}° (左 180° ← 90° → 0° 右)"
+            f"指令: {path} | 当前位置: {((current_duty - DUTY_MIN) / (DUTY_MAX - DUTY_MIN) * 180):.1f}°"
         )
 
         self.send_response(200)
