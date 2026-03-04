@@ -4,12 +4,13 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-04 18:54:17
+ * @LastEditTime : 2026-03-04 19:31:07
  * @Description  :
  */
 import { useState, useRef } from "react";
 import { Fragment } from "react";
 import { Button } from "./ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import VideoPlayer from "./VideoPlayer";
 
@@ -180,33 +181,11 @@ export default function StreamViewer() {
           <h2 className="mb-4 text-sm font-semibold tracking-wider text-slate-500 uppercase">
             控制面板
           </h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              onClick={toggleRecord}
-              className={`col-span-2 h-12 font-bold transition-all ${
-                isRecording
-                  ? "scale-[0.98] bg-red-500 text-white shadow-inner hover:bg-red-600"
-                  : "bg-slate-800 text-white hover:bg-slate-700"
-              }`}
-            >
-              {isRecording ? (
-                <div className="flex items-center gap-2">
-                  停止录像 (
-                  <span className="h-2 w-2 animate-ping rounded-full bg-white"></span>
-                  {formatTime(recordingTime)})
-                </div>
-              ) : (
-                "开始录像"
-              )}
-            </Button>
-            <Button
-              onClick={fetchRecords}
-              variant="secondary"
-              className="col-span-2 h-12 font-bold transition-colors hover:bg-amber-200"
-            >
-              📂 历史录像回放
-            </Button>
-            <div className="col-span-2 flex items-center justify-center -space-x-px">
+          <fieldset className="rounded-lg border p-4 pt-2">
+            <legend className="px-2 text-xs font-semibold text-slate-500">
+              云台控制
+            </legend>
+            <div className="flex items-center justify-center -space-x-px">
               <Button
                 variant="outline"
                 onMouseDown={() => startServo("left")}
@@ -214,17 +193,19 @@ export default function StreamViewer() {
                 onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
                 onTouchStart={() => startServo("left")} // 兼容手机端
                 onTouchEnd={stopServo}
-                className="touch-none rounded-r-none select-none"
+                className="h-12 touch-none rounded-r-none font-bold transition-colors select-none hover:bg-amber-200"
               >
                 <ChevronLeft />
+                左转
               </Button>
 
               <Button
                 onClick={handleReset}
                 variant="secondary"
-                className="rounded-none bg-slate-100"
+                className="h-12 touch-none rounded-none font-bold transition-colors select-none hover:bg-amber-200"
               >
                 <RotateCcw />
+                复位
               </Button>
 
               <Button
@@ -234,22 +215,60 @@ export default function StreamViewer() {
                 onMouseLeave={stopServo}
                 onTouchStart={() => startServo("right")}
                 onTouchEnd={stopServo}
-                className="touch-none rounded-l-none select-none"
+                className="h-12 touch-none rounded-l-none font-bold transition-colors select-none hover:bg-amber-200"
               >
+                右转
                 <ChevronRight />
               </Button>
             </div>
-            {/* 其他按钮 */}
-            {controls.map((item, index) => (
+          </fieldset>
+
+          <fieldset className="rounded-lg border p-4 pt-2">
+            <legend className="px-2 text-xs font-semibold text-slate-500">
+              录像控制
+            </legend>
+            <div className="grid grid-cols-2 gap-3">
               <Button
-                key={index}
-                variant="outline"
-                className="h-12 transition-colors hover:border-amber-400 hover:bg-amber-50"
+                onClick={toggleRecord}
+                variant={isRecording ? "destructive" : "outline"}
+                className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
               >
-                {item}
+                {isRecording ? (
+                  <div className="flex items-center gap-2">
+                    停止录像 (
+                    <span className="h-2 w-2 animate-ping rounded-full bg-white"></span>
+                    {formatTime(recordingTime)})
+                  </div>
+                ) : (
+                  "开始录像"
+                )}
               </Button>
-            ))}
-          </div>
+              <Button
+                onClick={fetchRecords}
+                variant="secondary"
+                className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
+              >
+                📂 历史录像回放
+              </Button>
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-lg border p-4 pt-2">
+            <legend className="px-2 text-xs font-semibold text-slate-500">
+              其他
+            </legend>
+            <div className="grid grid-cols-2 gap-3">
+              {controls.map((item, index) => (
+                <Button
+                  key={index}
+                  variant="outline"
+                  className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
+                >
+                  {item}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
 
           {/* 下方可以放一些状态信息 */}
           <div className="mt-8 rounded-lg bg-slate-100 p-3 text-xs text-slate-600">
