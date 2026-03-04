@@ -1,48 +1,84 @@
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from periphery import PWM
 
-# --- PWM 初始化 ---
-PERIOD = 20000000
-DUTY_MIN = 500000  # 0度
-DUTY_MAX = 2500000  # 180度
-current_duty = (DUTY_MIN + DUTY_MAX) // 2  # 初始中间位置
+# --- 硬件校准区 ---
+SERVO_FREQ = 50
 
-pwm = PWM(10, 0)
-pwm.period_ns = PERIOD
-pwm.duty_cycle_ns = current_duty
-pwm.enabled = True
+# 建议先测试这两个值。如果舵机发出“嗡嗡”声说明到头了，请立刻调大 MIN 或调小 MAX
+DUTY_MIN = 0.025  # 对应 0.5ms (理论 0度)
+DUTY_MAX = 0.125  # 对应 2.5ms (理论 180度)
+
+current_duty = (DUTY_MIN + DUTY_MAX) / 2
+
+
+def init_pwm():
+    try:
+        pwm = PWM(10, 0)
+        pwm.frequency = SERVO_FREQ
+        pwm.duty_cycle = current_duty
+        pwm.enable()
+        print(f"PWM 已就绪: 范围 {DUTY_MIN} - {DUTY_MAX}")
+        return pwm
+    except Exception as e:
+        print(f"初始化失败: {e}")
+        return None
+
+
+pwm = init_pwm()
 
 
 class ServoHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         global current_duty
-        # 解析路径，例如 /left 或 /right
         path = self.path.strip("/")
-        step = 30000  # 步进值
+
+        # --- 平滑控制逻辑 ---
+        # 目标跨度：每次请求总共移动的距离
+        total_move = 0.008
+        # 分成多少步完成：步数越多越平滑，但延迟会增加
+        sub_steps = 10
+        # 每步的间隔：单位秒
+        step_delay = 0.01
+
+        increment = total_move / sub_steps
 
         if path == "left":
-            current_duty = max(DUTY_MIN, current_duty + step)
-            print(f"向左移动, 当前占空比: {current_duty}")
+            for _ in range(sub_steps):
+                new_duty = current_duty + increment
+                if new_duty <= DUTY_MAX:
+                    current_duty = new_duty
+                    pwm.duty_cycle = round(current_duty, 4)
+                    time.sleep(step_delay)
+                else:
+                    break
         elif path == "right":
-            current_duty = min(DUTY_MAX, current_duty - step)
-            print(f"向右移动, 当前占空比: {current_duty}")
+            for _ in range(sub_steps):
+                new_duty = current_duty - increment
+                if new_duty >= DUTY_MIN:
+                    current_duty = new_duty
+                    pwm.duty_cycle = round(current_duty, 4)
+                    time.sleep(step_delay)
+                else:
+                    break
 
-        pwm.duty_cycle_ns = current_duty
+        print(
+            f"当前位置: {((current_duty - DUTY_MIN) / (DUTY_MAX - DUTY_MIN) * 180):.1f}° (左 180° ← 90° → 0° 右)"
+        )
 
-        # 返回响应
         self.send_response(200)
         self.send_header("Content-type", "application/json")
         self.end_headers()
         self.wfile.write(b'{"status": "ok"}')
 
+    def log_message(self, format, *args):
+        return
+
 
 if __name__ == "__main__":
-    # 监听板子自己的 8080 端口
     server = HTTPServer(("0.0.0.0", 8080), ServoHandler)
-    print("Luckfox 舵机控制服务已启动 (Port 8080)...")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        pwm.enabled = False
         pwm.close()
