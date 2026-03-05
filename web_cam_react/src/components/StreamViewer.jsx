@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-04 19:31:07
+ * @LastEditTime : 2026-03-05 13:08:24
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -111,19 +111,6 @@ export default function StreamViewer() {
     }
   };
 
-  // 复位函数
-  const handleReset = async () => {
-    stopServo(); // 先停止可能正在进行的移动
-    try {
-      const res = await fetch(`/api/servo/reset`, {
-        method: "POST",
-      });
-      console.log("复位成功");
-    } catch (err) {
-      console.error("复位指令发送失败:", err);
-    }
-  };
-
   // 停止转动的函数
   const stopServo = () => {
     if (intervalRef.current) {
@@ -200,7 +187,7 @@ export default function StreamViewer() {
               </Button>
 
               <Button
-                onClick={handleReset}
+                onClick={() => handleServoControl("reset")}
                 variant="secondary"
                 className="h-12 touch-none rounded-none font-bold transition-colors select-none hover:bg-amber-200"
               >
