@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-05 20:42:10
+ * @LastEditTime : 2026-03-05 20:51:05
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -253,10 +253,11 @@ export default function StreamViewer() {
             <div className="mx-auto flex w-full max-w-md items-center gap-4 rounded-lg bg-white p-4 shadow-sm">
               <span className="text-sm font-bold text-slate-500">1x</span>
               <Slider
-                defaultValue={[zoom]}
+                defaultValue={[1]} // 默认值
+                min={1}
                 max={3}
                 step={0.1}
-                onValueChange={(vals) => setZoom(vals[0])}
+                // onValueChange={(vals) => setZoom(vals[0])}
                 className="flex-1 cursor-pointer **:data-[slot=slider-range]:bg-amber-500 **:data-[slot=slider-thumb]:border-amber-500 **:data-[slot=slider-thumb]:bg-amber-500 **:data-[slot=slider-track]:bg-slate-200"
               />
               <span className="text-sm font-bold text-slate-500">3x</span>
