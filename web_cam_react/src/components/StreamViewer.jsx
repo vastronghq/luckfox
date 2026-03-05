@@ -4,13 +4,14 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-05 20:02:52
+ * @LastEditTime : 2026-03-05 20:42:10
  * @Description  :
  */
 import { useState, useRef } from "react";
 import { Fragment } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import VideoPlayer from "./VideoPlayer";
 
@@ -21,6 +22,7 @@ export default function StreamViewer() {
   const [recordList, setRecordList] = useState([]);
   const [showGallery, setShowGallery] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [zoom, setZoom] = useState(1);
   const timerRef = useRef(null);
   const intervalRef = useRef(null); // 用于记录定时器
   // 建议定义一个按钮列表，让代码更整洁
@@ -241,6 +243,29 @@ export default function StreamViewer() {
               >
                 📂 历史录像回放
               </Button>
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-lg border p-4 pt-2">
+            <legend className="px-2 text-xs font-semibold text-slate-500">
+              放大控制
+            </legend>
+            <div className="mx-auto flex w-full max-w-md items-center gap-4 rounded-lg bg-white p-4 shadow-sm">
+              <span className="text-sm font-bold text-slate-500">1x</span>
+              <Slider
+                defaultValue={[zoom]}
+                max={3}
+                step={0.1}
+                onValueChange={(vals) => setZoom(vals[0])}
+                className="flex-1 cursor-pointer **:data-[slot=slider-range]:bg-amber-500 **:data-[slot=slider-thumb]:border-amber-500 **:data-[slot=slider-thumb]:bg-amber-500 **:data-[slot=slider-track]:bg-slate-200"
+              />
+              <span className="text-sm font-bold text-slate-500">3x</span>
+              <button
+                onClick={() => setZoom(1)}
+                className="rounded bg-slate-100 px-2 py-1 text-xs hover:bg-slate-200"
+              >
+                重置
+              </button>
             </div>
           </fieldset>
 
