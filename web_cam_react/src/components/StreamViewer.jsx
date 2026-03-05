@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-05 13:08:24
+ * @LastEditTime : 2026-03-05 20:02:52
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -217,8 +217,12 @@ export default function StreamViewer() {
             <div className="grid grid-cols-2 gap-3">
               <Button
                 onClick={toggleRecord}
-                variant={isRecording ? "destructive" : "outline"}
-                className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
+                variant="outline"
+                className={
+                  isRecording
+                    ? "h-12 bg-red-600 font-bold text-white transition-colors hover:bg-red-700 hover:text-white focus:ring-red-300"
+                    : "h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
+                }
               >
                 {isRecording ? (
                   <div className="flex items-center gap-2">
@@ -232,7 +236,7 @@ export default function StreamViewer() {
               </Button>
               <Button
                 onClick={fetchRecords}
-                variant="secondary"
+                variant="outline"
                 className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
               >
                 📂 历史录像回放
