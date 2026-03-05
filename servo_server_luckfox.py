@@ -1,3 +1,4 @@
+import json
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -34,13 +35,13 @@ class ServoHandler(BaseHTTPRequestHandler):
         global current_duty
         path = self.path.strip("/")
 
-        # 目标位置设定
+        # 目标位置设定，0.004 的增量大约对应 7.2 度，可以根据实际需要微调
         if path == "reset":
             target_duty = (DUTY_MIN + DUTY_MAX) / 2
         elif path == "right":
-            target_duty = min(DUTY_MAX, current_duty + 0.008)
+            target_duty = min(DUTY_MAX, current_duty + 0.004)
         elif path == "left":
-            target_duty = max(DUTY_MIN, current_duty - 0.008)
+            target_duty = max(DUTY_MIN, current_duty - 0.004)
         else:
             target_duty = current_duty
 
@@ -54,14 +55,18 @@ class ServoHandler(BaseHTTPRequestHandler):
             pwm.duty_cycle = round(current_duty, 4)
             time.sleep(step_delay)
 
-        print(
-            f"指令: {path} | 当前位置: {((current_duty - DUTY_MIN) / (DUTY_MAX - DUTY_MIN) * 180):.1f}°"
-        )
+        current_postion = (current_duty - DUTY_MIN) / (DUTY_MAX - DUTY_MIN) * 180
+        print(f"指令: {path} | 当前位置: {current_postion:.1f}°")
 
         self.send_response(200)
         self.send_header("Content-type", "application/json")
         self.end_headers()
-        self.wfile.write(b'{"status": "ok"}')
+        response = {
+            "status": "ok",
+            "direction": path,
+            "position": f"{current_postion:.1f}°",
+        }
+        self.wfile.write(json.dumps(response).encode("utf-8"))
 
     def log_message(self, format, *args):
         return

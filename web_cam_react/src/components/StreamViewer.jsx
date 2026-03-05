@@ -4,13 +4,14 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-04 19:31:07
+ * @LastEditTime : 2026-03-05 20:51:05
  * @Description  :
  */
 import { useState, useRef } from "react";
 import { Fragment } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import VideoPlayer from "./VideoPlayer";
 
@@ -21,6 +22,7 @@ export default function StreamViewer() {
   const [recordList, setRecordList] = useState([]);
   const [showGallery, setShowGallery] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [zoom, setZoom] = useState(1);
   const timerRef = useRef(null);
   const intervalRef = useRef(null); // 用于记录定时器
   // 建议定义一个按钮列表，让代码更整洁
@@ -111,19 +113,6 @@ export default function StreamViewer() {
     }
   };
 
-  // 复位函数
-  const handleReset = async () => {
-    stopServo(); // 先停止可能正在进行的移动
-    try {
-      const res = await fetch(`/api/servo/reset`, {
-        method: "POST",
-      });
-      console.log("复位成功");
-    } catch (err) {
-      console.error("复位指令发送失败:", err);
-    }
-  };
-
   // 停止转动的函数
   const stopServo = () => {
     if (intervalRef.current) {
@@ -200,7 +189,7 @@ export default function StreamViewer() {
               </Button>
 
               <Button
-                onClick={handleReset}
+                onClick={() => handleServoControl("reset")}
                 variant="secondary"
                 className="h-12 touch-none rounded-none font-bold transition-colors select-none hover:bg-amber-200"
               >
@@ -230,8 +219,12 @@ export default function StreamViewer() {
             <div className="grid grid-cols-2 gap-3">
               <Button
                 onClick={toggleRecord}
-                variant={isRecording ? "destructive" : "outline"}
-                className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
+                variant="outline"
+                className={
+                  isRecording
+                    ? "h-12 bg-red-600 font-bold text-white transition-colors hover:bg-red-700 hover:text-white focus:ring-red-300"
+                    : "h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
+                }
               >
                 {isRecording ? (
                   <div className="flex items-center gap-2">
@@ -245,11 +238,35 @@ export default function StreamViewer() {
               </Button>
               <Button
                 onClick={fetchRecords}
-                variant="secondary"
+                variant="outline"
                 className="h-12 font-bold transition-colors hover:border-amber-400 hover:bg-amber-50"
               >
                 📂 历史录像回放
               </Button>
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-lg border p-4 pt-2">
+            <legend className="px-2 text-xs font-semibold text-slate-500">
+              放大控制
+            </legend>
+            <div className="mx-auto flex w-full max-w-md items-center gap-4 rounded-lg bg-white p-4 shadow-sm">
+              <span className="text-sm font-bold text-slate-500">1x</span>
+              <Slider
+                defaultValue={[1]} // 默认值
+                min={1}
+                max={3}
+                step={0.1}
+                // onValueChange={(vals) => setZoom(vals[0])}
+                className="flex-1 cursor-pointer **:data-[slot=slider-range]:bg-amber-500 **:data-[slot=slider-thumb]:border-amber-500 **:data-[slot=slider-thumb]:bg-amber-500 **:data-[slot=slider-track]:bg-slate-200"
+              />
+              <span className="text-sm font-bold text-slate-500">3x</span>
+              <button
+                onClick={() => setZoom(1)}
+                className="rounded bg-slate-100 px-2 py-1 text-xs hover:bg-slate-200"
+              >
+                重置
+              </button>
             </div>
           </fieldset>
 
