@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-05 20:51:05
+ * @LastEditTime : 2026-03-06 22:44:28
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -12,7 +12,13 @@ import { Fragment } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  RotateCcw,
+} from "lucide-react";
 import VideoPlayer from "./VideoPlayer";
 
 export default function StreamViewer() {
@@ -174,40 +180,66 @@ export default function StreamViewer() {
             <legend className="px-2 text-xs font-semibold text-slate-500">
               云台控制
             </legend>
-            <div className="flex items-center justify-center -space-x-px">
+            <div className="flex flex-col items-center justify-center -space-x-px">
               <Button
                 variant="outline"
-                onMouseDown={() => startServo("left")}
+                onMouseDown={() => startServo("up")}
                 onMouseUp={stopServo}
                 onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
-                onTouchStart={() => startServo("left")} // 兼容手机端
+                onTouchStart={() => startServo("up")} // 兼容手机端
                 onTouchEnd={stopServo}
-                className="h-12 touch-none rounded-r-none font-bold transition-colors select-none hover:bg-amber-200"
+                className="h-12 touch-none font-bold transition-colors select-none hover:bg-amber-200"
               >
-                <ChevronLeft />
-                左转
+                <ChevronUp />
+                Up
               </Button>
+              <div className="flex items-center justify-center -space-x-px">
+                <Button
+                  variant="outline"
+                  onMouseDown={() => startServo("left")}
+                  onMouseUp={stopServo}
+                  onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
+                  onTouchStart={() => startServo("left")} // 兼容手机端
+                  onTouchEnd={stopServo}
+                  className="h-12 touch-none rounded-r-none font-bold transition-colors select-none hover:bg-amber-200"
+                >
+                  <ChevronLeft />
+                  Left
+                </Button>
 
-              <Button
-                onClick={() => handleServoControl("reset")}
-                variant="secondary"
-                className="h-12 touch-none rounded-none font-bold transition-colors select-none hover:bg-amber-200"
-              >
-                <RotateCcw />
-                复位
-              </Button>
+                <Button
+                  onClick={() => handleServoControl("reset")}
+                  variant="secondary"
+                  className="h-12 touch-none rounded-none font-bold transition-colors select-none hover:bg-amber-200"
+                >
+                  <RotateCcw />
+                  Reset
+                </Button>
 
+                <Button
+                  variant="outline"
+                  onMouseDown={() => startServo("right")}
+                  onMouseUp={stopServo}
+                  onMouseLeave={stopServo}
+                  onTouchStart={() => startServo("right")}
+                  onTouchEnd={stopServo}
+                  className="h-12 touch-none rounded-l-none font-bold transition-colors select-none hover:bg-amber-200"
+                >
+                  Right
+                  <ChevronRight />
+                </Button>
+              </div>
               <Button
                 variant="outline"
-                onMouseDown={() => startServo("right")}
+                onMouseDown={() => startServo("down")}
                 onMouseUp={stopServo}
-                onMouseLeave={stopServo}
-                onTouchStart={() => startServo("right")}
+                onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
+                onTouchStart={() => startServo("down")} // 兼容手机端
                 onTouchEnd={stopServo}
-                className="h-12 touch-none rounded-l-none font-bold transition-colors select-none hover:bg-amber-200"
+                className="h-12 touch-none font-bold transition-colors select-none hover:bg-amber-200"
               >
-                右转
-                <ChevronRight />
+                <ChevronDown />
+                Down
               </Button>
             </div>
           </fieldset>
