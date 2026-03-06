@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-07 02:43:58
+ * @LastEditTime : 2026-03-07 02:56:54
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -197,7 +197,7 @@ export default function StreamViewer() {
 
             <div className="flex justify-center py-2">
               {/* 3x3 紧凑网格 */}
-              <div className="grid grid-cols-3 gap-1 rounded-xl border bg-slate-100 p-1 shadow-inner">
+              <div className="grid grid-cols-3 gap-1 rounded-full border bg-slate-100 p-1 shadow-inner">
                 {/* 第一行：中间是 UP */}
                 <div />
                 <ControlButton
@@ -219,7 +219,7 @@ export default function StreamViewer() {
                 />
                 <Button
                   onClick={() => handleServoControl("reset")}
-                  className="flex h-12 w-12 items-center justify-center bg-white text-slate-600 transition-all hover:bg-amber-100 hover:text-amber-600 active:scale-90"
+                  className="flex h-12 w-12 items-center justify-center bg-amber-400 text-white transition-transform hover:scale-110 hover:bg-amber-400 active:scale-90"
                   title="复位"
                 >
                   <RotateCcw size={20} />
