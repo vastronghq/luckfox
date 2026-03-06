@@ -4,7 +4,7 @@
  * @Software     : VScode
  * @Author       : hqwang
  * @Date         : 2026-03-01 15:36:39
- * @LastEditTime : 2026-03-06 22:44:28
+ * @LastEditTime : 2026-03-07 02:43:58
  * @Description  :
  */
 import { useState, useRef } from "react";
@@ -20,6 +20,20 @@ import {
   RotateCcw,
 } from "lucide-react";
 import VideoPlayer from "./VideoPlayer";
+
+const ControlButton = ({ icon, action, rounded, onStart, onStop }) => (
+  <Button
+    variant="ghost"
+    onMouseDown={() => onStart(action)}
+    onMouseUp={onStop}
+    onMouseLeave={onStop}
+    onTouchStart={() => onStart(action)}
+    onTouchEnd={onStop}
+    className={`h-12 w-12 touch-none bg-white p-0 shadow-sm transition-all select-none hover:bg-amber-400 hover:text-white active:bg-amber-500 ${rounded}`}
+  >
+    {icon}
+  </Button>
+);
 
 export default function StreamViewer() {
   // --- 录像状态管理 ---
@@ -177,70 +191,58 @@ export default function StreamViewer() {
             控制面板
           </h2>
           <fieldset className="rounded-lg border p-4 pt-2">
-            <legend className="px-2 text-xs font-semibold text-slate-500">
+            <legend className="px-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">
               云台控制
             </legend>
-            <div className="flex flex-col items-center justify-center -space-x-px">
-              <Button
-                variant="outline"
-                onMouseDown={() => startServo("up")}
-                onMouseUp={stopServo}
-                onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
-                onTouchStart={() => startServo("up")} // 兼容手机端
-                onTouchEnd={stopServo}
-                className="h-12 touch-none font-bold transition-colors select-none hover:bg-amber-200"
-              >
-                <ChevronUp />
-                Up
-              </Button>
-              <div className="flex items-center justify-center -space-x-px">
-                <Button
-                  variant="outline"
-                  onMouseDown={() => startServo("left")}
-                  onMouseUp={stopServo}
-                  onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
-                  onTouchStart={() => startServo("left")} // 兼容手机端
-                  onTouchEnd={stopServo}
-                  className="h-12 touch-none rounded-r-none font-bold transition-colors select-none hover:bg-amber-200"
-                >
-                  <ChevronLeft />
-                  Left
-                </Button>
 
+            <div className="flex justify-center py-2">
+              {/* 3x3 紧凑网格 */}
+              <div className="grid grid-cols-3 gap-1 rounded-xl border bg-slate-100 p-1 shadow-inner">
+                {/* 第一行：中间是 UP */}
+                <div />
+                <ControlButton
+                  icon={<ChevronUp />}
+                  action="up"
+                  rounded="rounded-t-lg"
+                  onStart={startServo}
+                  onStop={stopServo}
+                />
+                <div />
+
+                {/* 第二行：LEFT - RESET - RIGHT */}
+                <ControlButton
+                  icon={<ChevronLeft />}
+                  action="left"
+                  rounded="rounded-l-lg"
+                  onStart={startServo}
+                  onStop={stopServo}
+                />
                 <Button
                   onClick={() => handleServoControl("reset")}
-                  variant="secondary"
-                  className="h-12 touch-none rounded-none font-bold transition-colors select-none hover:bg-amber-200"
+                  className="flex h-12 w-12 items-center justify-center bg-white text-slate-600 transition-all hover:bg-amber-100 hover:text-amber-600 active:scale-90"
+                  title="复位"
                 >
-                  <RotateCcw />
-                  Reset
+                  <RotateCcw size={20} />
                 </Button>
+                <ControlButton
+                  icon={<ChevronRight />}
+                  action="right"
+                  rounded="rounded-r-lg"
+                  onStart={startServo}
+                  onStop={stopServo}
+                />
 
-                <Button
-                  variant="outline"
-                  onMouseDown={() => startServo("right")}
-                  onMouseUp={stopServo}
-                  onMouseLeave={stopServo}
-                  onTouchStart={() => startServo("right")}
-                  onTouchEnd={stopServo}
-                  className="h-12 touch-none rounded-l-none font-bold transition-colors select-none hover:bg-amber-200"
-                >
-                  Right
-                  <ChevronRight />
-                </Button>
+                {/* 第三行：中间是 DOWN */}
+                <div />
+                <ControlButton
+                  icon={<ChevronDown />}
+                  action="down"
+                  rounded="rounded-b-lg"
+                  onStart={startServo}
+                  onStop={stopServo}
+                />
+                <div />
               </div>
-              <Button
-                variant="outline"
-                onMouseDown={() => startServo("down")}
-                onMouseUp={stopServo}
-                onMouseLeave={stopServo} // 防止鼠标移出按钮后还在转
-                onTouchStart={() => startServo("down")} // 兼容手机端
-                onTouchEnd={stopServo}
-                className="h-12 touch-none font-bold transition-colors select-none hover:bg-amber-200"
-              >
-                <ChevronDown />
-                Down
-              </Button>
             </div>
           </fieldset>
 
