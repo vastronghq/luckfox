@@ -179,7 +179,7 @@ export default function StreamViewer() {
             <div className="absolute top-4 left-4 flex flex-col gap-2">
               <span className="flex items-center gap-2 rounded bg-black/50 px-2 py-1 text-sm text-white">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-500"></span>
-                LIVE - 192.168.10.76
+                LIVE - 192.168.10.193
               </span>
             </div>
           </div>

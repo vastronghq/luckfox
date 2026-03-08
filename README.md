@@ -15,7 +15,7 @@ Luckfox Pico RTSP → 后端 (Flask) → 前端（React）
    角色： 中转层，网关代理 (Proxy)。
    动作：接收前端的 POST 请求。由于浏览器无法直接稳定控制局域网内的嵌入式设备，Flask 负责将指令二次转发（使用 requests 库）至 Luckfox Pico 的静态 IP 端口。
 
-3. Luckfox Pico (Python @ 192.168.10.76:8080)
+3. Luckfox Pico (Python @ 192.168.10.193:8080)
    角色：硬件执行器。
    动作：开启一个http服务，监听 8080 端口，接收来自 Flask 的 HTTP 指令，并将其映射为 Linux 底层的 PWM 信号，最终驱动舵机转动。
    注：

@@ -15,10 +15,10 @@ app = Flask(
 )
 
 # 定义板子的推流地址
-RTSP_URL = "rtsp://192.168.10.76/live/0"
+RTSP_URL = "rtsp://192.168.10.193/live/0"
 
 # 定义板子的控制地址
-LUCKFOX_IP = "192.168.10.76"
+LUCKFOX_IP = "192.168.10.193"
 SERVO_URL = f"http://{LUCKFOX_IP}:8080"
 
 # --- 录像控制变量 ---
