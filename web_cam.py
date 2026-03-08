@@ -195,7 +195,7 @@ def record_control(action):
 def handle_servo(action):
     try:
         # 转发请求到 Luckfox Pico
-        # action 内容为 "left" 或 "right"
+        # action 内容为 "left", "right", "up", "down", 或 "reset"
         response = requests.post(f"{SERVO_URL}/{action}", timeout=2)
         return jsonify(response.json())
     except Exception as e:
